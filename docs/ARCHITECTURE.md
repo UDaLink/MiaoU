@@ -10,7 +10,7 @@ SwiftUI / SwiftData Mac App
    ├──────────────► 内置 Node 运行时 + server.cjs（127.0.0.1:47821+）
    │                        │ versioned JSON + SSE
    │                        ▼
-   │                 DeepSeek deepseek-flash
+   │                 Model Provider（默认可替换：DeepSeek / deepseek-flash）
    └── 未来：同一无状态服务部署到服务器，客户端只改地址
 ```
 
@@ -34,7 +34,7 @@ MiaoU/
 ├── server/
 │   ├── src/
 │   │   ├── prompts/          # 自主文体重写规则
-│   │   ├── providers/        # DeepSeek、Fake 与 SSE 解析
+│   │   ├── providers/        # Provider 适配层（默认 DeepSeek）、Fake 与 SSE 解析
 │   │   ├── routes/           /v1/rewrites、/v1/system-prompt
 │   │   ├── app.ts            # OpenAPI、健康检查、错误映射
 │   │   ├── config.ts         # 环境配置，不输出密钥
@@ -60,7 +60,7 @@ MiaoU/
 - `NoteRecord` 与 `RewriteVersion` 只保存完整数据；流式文本在内存中，退出或失败不会成为正式版本。
 - `CloudSyncProvider` 与 `SyncCredentialStoring` 是未来同步边界，当前没有远端实现或 UI。
 - `BackendManager` 管理内置服务的生命周期：从 App 包定位 `Resources/backend/node` 与 `server.cjs`，选择空闲端口（47821 起），以子进程启动，轮询 `/health` 就绪后把地址交给 `AppStore`；App 退出时终止进程，并保持 stdin 管道，让服务在异常退出时也能自行结束。
-- `KeychainSecretStore` 读写 DeepSeek Key；Key 不参与 `UserDefaults`、SwiftData 或日志，只在启动子进程时通过环境变量传入。
+- `KeychainSecretStore` 读写模型服务的 API Key（当前默认 DeepSeek）；Key 不参与 `UserDefaults`、SwiftData 或日志，只在启动子进程时通过环境变量传入。
 - 设置页「高级」允许关闭自动模式并改连外部服务，供开发调试；普通用户无需接触。
 
 ## 后端边界

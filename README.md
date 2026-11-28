@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/UDaLink/MiaoU/actions/workflows/ci.yml/badge.svg)](https://github.com/UDaLink/MiaoU/actions/workflows/ci.yml)
 
-MiaoU (妙语) is a local-first macOS app that turns messy, spoken-style notes into polished Chinese prose with DeepSeek. Records, versions and API keys stay on your Mac; nothing is uploaded except the text you explicitly send for a rewrite.
+MiaoU (妙语) is a local-first macOS app that turns messy, spoken-style notes into polished Chinese prose with a configurable model provider. Records, versions and API keys stay on your Mac; nothing is uploaded except the text you explicitly send for a rewrite.
 
 > 让口水话重新伟大。
 
@@ -15,7 +15,7 @@ MiaoU (妙语) is a local-first macOS app that turns messy, spoken-style notes i
 1.0.0，首个开源版本：
 
 - 记录新建、编辑、删除、搜索与自动保存；标题固定为「未命名记录」，只有手动改名才变
-- DeepSeek `deepseek-flash` 真实流式生成、取消、失败重试
+- 模型流式生成（当前默认 `deepseek-flash`）、取消、失败重试；Provider 层可替换
 - 按内容自然分段，段落之间空一行，不再整篇挤成一大段
 - 系统提示词可见、可改：设置页改全局，单篇记录可单独覆盖并随时恢复默认
 - 记录修订追踪、完整妙语版本、重新生成、历史版本恢复
@@ -23,7 +23,7 @@ MiaoU (妙语) is a local-first macOS app that turns messy, spoken-style notes i
 - 浅色 / 深色纸墨风原生双栏界面
 - 内置生成服务：双击 App 即用，不需要单独启动后端
 - 内置 Node 运行时与单文件服务，退出 App 时服务自动停止
-- DeepSeek Key 保存在系统钥匙串，首次启动时填写一次
+- 模型服务的 API Key 保存在系统钥匙串，首次启动时填写一次（当前默认 DeepSeek）
 - Hono + Zod 后端、OpenAPI 文档、无状态模型适配层
 - 跨平台 API、账号字段及坚果云 WebDAV 同步契约预留
 
@@ -33,9 +33,9 @@ MiaoU (妙语) is a local-first macOS app that turns messy, spoken-style notes i
 
 这是本地 ad-hoc 签名、未经过 Apple 公证的构建。首次打开若被系统拦截，请在「系统设置 → 隐私与安全性」里允许本次打开。需要 macOS 14 或更高版本。
 
-首次启动会请你填写一次 DeepSeek API Key：
+首次启动会请你填写一次模型服务的 API Key。当前构建默认接入 DeepSeek，下面以它为例；模型提供方在服务端可替换：
 
-1. 到 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 创建一个 Key。
+1. 到 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 创建一个 Key（或其他兼容服务的 Key）。
 2. 粘贴到妙语的欢迎窗口，点「保存并开始」。
 3. Key 只写入这台 Mac 的系统钥匙串，不进入 App、源码、交付包或日志。以后启动不再需要填写。
 
@@ -96,7 +96,7 @@ pnpm dev                             # 启动 8787 开发服务，并以开发�
 
 ```text
 apps/macos/      原生 SwiftUI 客户端与 SwiftData 模型
-server/          Hono 重写服务、提示词与 DeepSeek Provider
+server/          Hono 重写服务、提示词与 Provider 适配层（默认 DeepSeek）
 contracts/       跨平台 OpenAPI 契约
 docs/            产品、架构、API、同步设计与验证记录
 scripts/         开发、测试与打包脚本
@@ -108,7 +108,7 @@ scripts/         开发、测试与打包脚本
 # 后端 + 客户端默认测试
 pnpm test
 
-# 可选：真实 DeepSeek 流式测试（需先启动本地开发服务 pnpm server:dev）
+# 可选：真实模型联调（当前默认 DeepSeek；需先启动本地开发服务 pnpm server:dev）
 MIAOU_LIVE_TEST=1 swift test --package-path apps/macos --filter LiveRewriteTests
 ```
 
@@ -117,8 +117,8 @@ CI 在 GitHub Actions 上分两个任务：Ubuntu 运行后端类型检查、测
 ## 隐私与边界
 
 - 记录、妙语和版本只通过 SwiftData 保存在本机；当前没有账号、遥测或云同步。
-- 记录内容会经本机内置服务发送给 DeepSeek 用于生成。服务不保存记录和妙语，也不把内容写进业务日志。
-- DeepSeek Key 存放在系统钥匙串，只在启动内置服务时作为子进程环境变量传入，不进入 App 包、源码或交付压缩包。
+- 记录内容会经本机内置服务发送给配置的模型服务用于生成（当前默认 DeepSeek）。服务不保存记录和妙语，也不把内容写进业务日志。
+- 模型服务的 API Key 存放在系统钥匙串，只在启动内置服务时作为子进程环境变量传入，不进入 App 包、源码或交付压缩包。
 - 服务只绑定 `127.0.0.1`，不对局域网开放。
 - 运行日志位于 `~/Library/Application Support/MiaoU/logs/service.log`，只记录启动信息与错误码。
 - 坚果云目前只有同步协议、钥匙串接口和 Markdown 文件契约，尚未开放连接或同步功能。

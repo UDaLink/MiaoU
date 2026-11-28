@@ -4,7 +4,7 @@
 
 默认测试覆盖：
 
-- 后端健康检查、OpenAPI、输入校验、SSE、DeepSeek 请求参数与错误脱敏
+- 后端健康检查、OpenAPI、输入校验、SSE、Provider 请求参数（默认 DeepSeek）与错误脱敏
 - `/v1/system-prompt` 返回内置提示词与长度上限；自定义 `systemPrompt` 透传、超限拒绝
 - 重写规则中的自主文体、事实保真、引用约束、输出纪律和分段要求
 - Mac 记录修订、完整版本、重新生成、恢复、失败与取消不留半成品
@@ -16,7 +16,7 @@
 
 本轮结果：后端 12 项通过；Swift 20 项（其中 1 项真实联调按设计跳过）、0 失败；`swift build -c release`、`pnpm typecheck`、`pnpm test` 均通过。
 
-可选真实测试 `LiveRewriteTests` 使用本机后端和 DeepSeek，不在默认离线测试中自动扣费。
+可选真实测试 `LiveRewriteTests` 使用本机后端和默认 DeepSeek，不在默认离线测试中自动扣费。
 
 ## 体验修正验收（0.1.2）
 
@@ -52,7 +52,7 @@ MiaoU server listening on http://127.0.0.1:47821
 Provider: deepseek; model: deepseek-flash
 ```
 
-## 真实 DeepSeek 联调
+## 真实模型联调（默认 DeepSeek）
 
 已使用 `deepseek-flash` 完成真实请求：
 
