@@ -1,0 +1,30 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.local
+
+# Dependencies and builds
+node_modules/
+.build/
+.swiftpm/
+DerivedData/
+coverage/
+dist/
+*.tsbuildinfo
+*.xcuserstate
+xcuserdata/
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+
+# Temporary output
+*.log
+.tmp/
+
+# Vendored build inputs (Node runtime, bundled service)
+build/

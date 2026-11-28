@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server (typecheck + tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm --dir server typecheck
+
+      - name: Test
+        run: pnpm --dir server test
+
+      - name: Build
+        run: pnpm --dir server build
+
+  macos:
+    name: macOS app (tests + package)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Swift tests
+        run: swift test --package-path apps/macos
+
+      - name: Build app bundle
+        run: bash scripts/build-app.sh
+
+      - name: Verify bundle
+        run: |
+          test -d "dist/妙语.app"
+          test -f "dist/妙语.app/Contents/Resources/backend/server.cjs"
+          test -x "dist/妙语.app/Contents/Resources/backend/node"
+          codesign --verify --deep --strict "dist/妙语.app"

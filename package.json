@@ -1,0 +1,12 @@
+{
+  "name": "miaou-workspace",
+  "private": true,
+  "packageManager": "pnpm@10.23.0",
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "server:dev": "pnpm --dir server dev",
+    "server:build": "pnpm --dir server build",
+    "test": "bash scripts/test.sh",
+    "build:app": "bash scripts/build-app.sh"
+  }
+}
